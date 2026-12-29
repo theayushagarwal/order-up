@@ -1,0 +1,39 @@
+import { addDays } from './dates'
+import type { Kitchen, Order, Priority } from './types'
+
+// Example orders for a first visit. Deadlines count from today, so the demo never goes stale.
+export function demoKitchen(today: string): Kitchen {
+  const orders: Record<string, Order> = {}
+  const add = (no: number, title: string, chefId: string, days: number, priority: Priority) => {
+    const id = `demo-${no}`
+    orders[id] = { id, no, title, chefId, deadline: addDays(today, days), priority }
+    return id
+  }
+
+  return {
+    chefs: [
+      { id: 'meera', name: 'Meera' },
+      { id: 'dev', name: 'Dev' },
+      { id: 'isha', name: 'Isha' },
+      { id: 'farhan', name: 'Farhan' },
+    ],
+    columns: {
+      todo: [
+        add(118, 'Book the lawn for the outdoor contest', 'meera', 4, 'rush'),
+        add(119, 'Write the problem set', 'dev', 6, 'normal'),
+        add(121, 'Ask seniors to judge', 'farhan', 10, 'low'),
+      ],
+      progress: [
+        add(114, 'Poster, final version', 'isha', -1, 'rush'),
+        add(116, 'Registration form', 'dev', 2, 'normal'),
+        add(117, 'Test the judge server', 'farhan', 1, 'normal'),
+      ],
+      served: [
+        add(109, 'Confirm the sponsor', 'meera', -3, 'normal'),
+        add(111, 'Order the banners', 'farhan', -2, 'low'),
+      ],
+    },
+    orders,
+    nextNo: 122,
+  }
+}
