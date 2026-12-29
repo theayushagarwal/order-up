@@ -179,7 +179,7 @@
 /* The title is handwriting on ruled lines. The ink darkens the paper a little. */
 .face__title {
   --line: 1.75rem;
-  flex: 1;
+  flex: 1 0 auto;
   font: 400 1.3rem / var(--line) var(--pen);
   overflow-wrap: anywhere;
   background: repeating-linear-gradient(#0000 0 calc(var(--line) - 1px), #232c7338 0 var(--line));
