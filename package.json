@@ -10,7 +10,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@dnd-kit/helpers": "0.5.4",
+    "@dnd-kit/abstract": "0.5.4",
+    "@dnd-kit/collision": "0.5.4",
+    "@dnd-kit/dom": "0.5.4",
     "@dnd-kit/react": "0.5.4",
     "@fontsource-variable/anek-latin": "^6.0.1",
     "@fontsource/kalam": "^6.0.0",
