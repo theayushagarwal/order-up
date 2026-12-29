@@ -127,6 +127,55 @@
   font-weight: 700;
 }
 
+/* Small to look at, but the area you can press is a full 44 pixels. */
+.face__edit {
+  position: relative;
+  margin: 0 auto 0 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.face__edit::after {
+  content: '';
+  position: absolute;
+  inset: -0.7rem -0.6rem;
+}
+
+/* A rubber stamp, a little crooked, with ink that soaked into the paper. */
+.face__stamp {
+  position: absolute;
+  top: 3.1rem;
+  right: 0.9rem;
+  padding: 0.05rem 0.55rem;
+  border: 3px solid;
+  border-radius: 3px;
+  color: var(--red);
+  font-size: 1.25rem;
+  font-weight: 800;
+  transform: rotate(-9deg);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.weather {
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+}
+.weather--warns span {
+  color: var(--red);
+  font-weight: 650;
+}
+.weather a {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.weather .link {
+  min-height: 1.5rem;
+}
+
 /* The title is handwriting on ruled lines. The ink darkens the paper a little. */
 .face__title {
   --line: 1.75rem;

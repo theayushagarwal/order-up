@@ -13,7 +13,7 @@ export function demoKitchen(today: string): Kitchen {
     return id
   }
 
-  return {
+  const kitchen: Kitchen = {
     chefs: [
       { id: 'meera', name: 'Meera' },
       { id: 'dev', name: 'Dev' },
@@ -38,5 +38,7 @@ export function demoKitchen(today: string): Kitchen {
     },
     orders,
     nextNo: 122,
-  }
+  }  // One outdoor order, so the rain and heat check has something to show.
+  orders['demo-118'].place = { name: 'Vellore', lat: 12.9165, lon: 79.1325 }
+  return kitchen
 }

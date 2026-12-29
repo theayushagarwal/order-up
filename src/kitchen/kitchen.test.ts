@@ -6,7 +6,7 @@ import { kitchenReducer, nextStage, stageOf } from './kitchenReducer'
 import { loadKitchen, saveKitchen } from './storage'
 
 const today = '2027-01-04'
-const draft = { title: 'Print badges', chefName: 'Dev', deadline: '2027-01-08', priority: 'normal' as const }
+const draft = { title: 'Print badges', chefName: 'Dev', deadline: '2027-01-08', priority: 'normal' as const, outdoors: false }
 
 describe('dates', () => {
   it('crosses a month and a year', () => {
@@ -30,6 +30,16 @@ describe('checkOrder', () => {
     const errors = checkOrder({ ...draft, title: '  ', chefName: '', deadline: '2027-01-03' }, today)
     expect(Object.keys(errors)).toEqual(['title', 'chefName', 'deadline'])
   })
+  it('lets an overdue order keep its day while it is edited', () => {
+    const late = { ...draft, deadline: '2027-01-01' }
+    expect(checkOrder(late, today).deadline).toBeDefined()
+    expect(checkOrder(late, today, '2027-01-01')).toEqual({})
+  })
+  it('asks for a place only when the order is outdoors', () => {
+    expect(checkOrder({ ...draft, outdoors: true }, today).place).toBeDefined()
+    const place = { name: 'Vellore', lat: 12.9, lon: 79.1 }
+    expect(checkOrder({ ...draft, outdoors: true, place }, today)).toEqual({})
+  })
   it('refuses a title that would not fit', () => {
     expect(checkOrder({ ...draft, title: 'x'.repeat(81) }, today).title).toBeDefined()
   })
@@ -49,7 +59,7 @@ describe('kitchenReducer', () => {
     expect(same.orders.a.chefId).toBe('dev')
     expect(same.chefs).toHaveLength(4)
     const fresh = kitchenReducer(start, { type: 'add', draft: { ...draft, chefName: 'Zoya' }, id: 'b' })
-    expect(fresh.chefs.at(-1)).toEqual({ id: 'chef-b', name: 'Zoya' })
+    expect(fresh.chefs.at(-1)).toEqual({ id: 'chef-b-4', name: 'Zoya' })
   })
   it('moves an order to exactly one column', () => {
     const after = kitchenReducer(start, { type: 'move', id: 'demo-119', to: 'progress' })
@@ -59,6 +69,20 @@ describe('kitchenReducer', () => {
   it('leaves the kitchen alone for a move that changes nothing', () => {
     expect(kitchenReducer(start, { type: 'move', id: 'demo-119', to: 'todo' })).toBe(start)
     expect(kitchenReducer(start, { type: 'move', id: 'missing', to: 'todo' })).toBe(start)
+  })
+  it('edits an order and keeps its number and column', () => {
+    const after = kitchenReducer(start, { type: 'edit', id: 'demo-116', draft })
+    expect(after.orders['demo-116']).toMatchObject({ no: 116, title: 'Print badges', chefId: 'dev' })
+    expect(after.columns).toEqual(start.columns)
+  })
+  it('puts a deleted order back where it was', () => {
+    const order = start.orders['demo-119']
+    const gone = kitchenReducer(start, { type: 'delete', id: 'demo-119' })
+    expect(gone.orders['demo-119']).toBeUndefined()
+    expect(stageOf(gone, 'demo-119')).toBeUndefined()
+    const back = kitchenReducer(gone, { type: 'restore', deleted: { order, stage: 'todo', position: 1 } })
+    expect(back.columns).toEqual(start.columns)
+    expect(back.orders).toEqual(start.orders)
   })
   it('clears the examples and keeps your own orders', () => {
     const mine = kitchenReducer(start, { type: 'add', draft, id: 'mine' })

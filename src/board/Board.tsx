@@ -12,12 +12,13 @@ type Props = {
   kitchen: Kitchen
   today: string
   onMove: (id: string, to: Stage) => void
+  onEdit: (id: string) => void
 }
 
 /** The ticket that was just dropped, and the colour of the copy it still has to lose. */
 export type Landing = { id: string; from: Stage }
 
-export function Board({ kitchen, today, onMove }: Props) {
+export function Board({ kitchen, today, onMove, onEdit }: Props) {
   const isPhone = useIsPhone()
   const [openStage, setOpenStage] = useState<Stage>('todo')
   const [landing, setLanding] = useState<Landing | null>(null)
@@ -68,6 +69,7 @@ export function Board({ kitchen, today, onMove }: Props) {
             landing={landing}
             onLanded={clearLanding}
             onMove={onMove}
+            onEdit={onEdit}
           />
         ))}
       </main>

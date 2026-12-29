@@ -3,7 +3,19 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from '../App'
 import { pretendScreen, titles } from './testHelpers'
 
-beforeEach(() => localStorage.clear())
+// jsdom can't open dialogs, and no test should call the real weather service.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.close = function () {
+  this.open = false
+  this.dispatchEvent(new Event('close'))
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  vi.stubGlobal('fetch', () => new Promise(() => {}))
+})
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
@@ -42,8 +54,6 @@ it('shows one column at a time on a phone', () => {
 
 it('stops a wrong order and adds a right one', () => {
   pretendScreen({ phone: false })
-  HTMLDialogElement.prototype.showModal = function () { this.open = true }
-  HTMLDialogElement.prototype.close = function () { this.open = false }
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'New order' }))
   const add = screen.getByRole('button', { name: 'Add order' })
@@ -56,4 +66,28 @@ it('stops a wrong order and adds a right one', () => {
   fireEvent.change(screen.getByLabelText('Deadline'), { target: { value: '2099-01-01' } })
   fireEvent.click(add)
   expect(titles('To Do')[0]).toBe('Print badges')
+})
+
+it('edits an order, deletes it, and brings it back', () => {
+  pretendScreen({ phone: false })
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Edit: Write the problem set' }))
+  const title = screen.getByLabelText('What needs to be done?') as HTMLInputElement
+  expect(title.value).toBe('Write the problem set')
+  fireEvent.change(title, { target: { value: 'Write six problems' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save order' }))
+  expect(titles('To Do')[1]).toBe('Write six problems')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Edit: Write six problems' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Delete order' }))
+  expect(titles('To Do')).toHaveLength(2)
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(titles('To Do')[1]).toBe('Write six problems')
+})
+
+it('stamps a late order, but not one that was served', () => {
+  pretendScreen({ phone: false })
+  render(<App />)
+  // Three examples are past their day: one in progress, two served.
+  expect(screen.getAllByText('Overdue')).toHaveLength(1)
 })

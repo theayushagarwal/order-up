@@ -15,12 +15,13 @@ type Props = {
   tornFrom?: Stage // set right after a drop: this copy still has to tear off
   onLanded: () => void
   onMove: (id: string, to: Stage) => void
+  onEdit: (id: string) => void
 }
 
 const MAX_TILT = 7 // degrees
 
 export const Ticket = memo(function Ticket(props: Props) {
-  const { order, chefName, stage, today, tornFrom, onLanded, onMove } = props
+  const { order, chefName, stage, today, tornFrom, onLanded, onMove, onEdit } = props
   const { ref, isDragging } = useDraggable({ id: order.id, data: { title: order.title } })
   const paperRef = useRef<HTMLDivElement>(null)
   // After pressing Start or Serve the ticket stays put until its top copy is gone.
@@ -48,7 +49,16 @@ export const Ticket = memo(function Ticket(props: Props) {
     for (const name of ['--lean-x', '--lean-y', '--shine']) paperRef.current?.style.removeProperty(name)
   }
 
-  const face = <TicketFace order={order} chefName={chefName} stage={stage} today={today} onAdvance={advance} />
+  const face = (
+    <TicketFace
+      order={order}
+      chefName={chefName}
+      stage={stage}
+      today={today}
+      onAdvance={advance}
+      onEdit={() => onEdit(order.id)}
+    />
+  )
   const tearing = leavingTo ? stage : tornFrom
   const shownStage = leavingTo ?? stage
 

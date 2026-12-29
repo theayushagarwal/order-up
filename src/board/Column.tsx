@@ -12,6 +12,7 @@ type Props = {
   landing: Landing | null
   onLanded: () => void
   onMove: (id: string, to: Stage) => void
+  onEdit: (id: string) => void
 }
 
 const EMPTY_TEXT: Record<Stage, string> = {
@@ -20,7 +21,7 @@ const EMPTY_TEXT: Record<Stage, string> = {
   served: 'Nothing served yet. Finished orders land here.',
 }
 
-export function Column({ stage, kitchen, today, showHeading, landing, onLanded, onMove }: Props) {
+export function Column({ stage, kitchen, today, showHeading, landing, onLanded, onMove, onEdit }: Props) {
   const { ref, isDropTarget } = useDroppable({
     id: stage,
     data: { stage },
@@ -53,6 +54,7 @@ export function Column({ stage, kitchen, today, showHeading, landing, onLanded, 
             tornFrom={landing?.id === id ? landing.from : undefined}
             onLanded={onLanded}
             onMove={onMove}
+            onEdit={onEdit}
           />
         ))}
       </ul>

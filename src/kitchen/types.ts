@@ -20,6 +20,9 @@ export const PRIORITY_NAMES: Record<Priority, string> = {
 
 export type Chef = { id: string; name: string }
 
+// Where an outdoor order happens. Indoor orders have no place.
+export type Place = { name: string; lat: number; lon: number }
+
 export type Order = {
   id: string
   no: number // the serial number printed on the ticket
@@ -27,6 +30,7 @@ export type Order = {
   chefId: string
   deadline: string // "2027-01-09", so dates sort and compare as plain text
   priority: Priority
+  place?: Place
 }
 
 export type Kitchen = {

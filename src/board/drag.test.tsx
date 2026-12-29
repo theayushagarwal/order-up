@@ -17,6 +17,7 @@ class PretendObserver {
   unobserve() {}
   disconnect() {}
 }
+vi.stubGlobal('fetch', () => new Promise(() => {}))
 vi.stubGlobal('IntersectionObserver', PretendObserver)
 vi.stubGlobal('ResizeObserver', PretendObserver)
 
