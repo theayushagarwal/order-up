@@ -27,7 +27,7 @@ export function SpeedReadout() {
   return (
     <output
       ref={boxRef}
-      style={{ position: 'fixed', left: 0, bottom: 0, zIndex: 9, padding: '4px 8px', background: '#fff', pointerEvents: 'none' }}
+      style={{ position: 'fixed', left: 0, top: 0, zIndex: 9, padding: '4px 8px', background: '#fff', pointerEvents: 'none' }}
     >
       measuring
     </output>

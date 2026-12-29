@@ -10,6 +10,8 @@ import type { Stage } from './kitchen/types'
 import { loadKitchen, saveKitchen } from './kitchen/storage'
 import { Filters } from './yours/Filters'
 import { Summary } from './yours/Summary'
+import { KitchenCanvas } from './scene/KitchenCanvas'
+import { useView } from './scene/useView'
 import { SpeedReadout } from './dev/SpeedReadout'
 
 export function App() {
@@ -22,6 +24,8 @@ export function App() {
   const [saved, setSaved] = useState(true)
   const [form, setForm] = useState<string | null>(null) // 'new', or the id being edited
   const [deleted, setDeleted] = useState<DeletedOrder | null>(null)
+
+  const { in3D, canSwitch, setIn3D, giveUp3D } = useView()
 
   // The same function every time, so tickets that didn't change are not drawn again.
   const move = useCallback((id: string, to: Stage) => dispatch({ type: 'move', id, to }), [])
@@ -43,38 +47,55 @@ export function App() {
   }
 
   return (
-    <>
-      <header className="top">
-        <h1>Order Up</h1>
-        <Summary kitchen={kitchen} />
-        <button className="button button--main" onClick={() => setForm('new')}>
-          New order
-        </button>
-        <Filters kitchen={kitchen} />
-      </header>
+    <div className={in3D ? 'in-3d' : undefined}>
+      {in3D && <KitchenCanvas kitchen={kitchen} onFail={giveUp3D} />}
 
-      {!saved && (
-        <p className="notice notice--problem" role="status">
-          This browser isn't letting Order Up save. Your orders will be gone after a refresh.
-        </p>
-      )}
+      <div className="entrance">
+        {in3D && <div className="entrance__window" data-window />}
+        <div className="entrance__desk">
+          <header className="top">
+            <h1>Order Up</h1>
+            <Summary kitchen={kitchen} />
+            <button className="button button--main" onClick={() => setForm('new')}>
+              New order
+            </button>
+            <Filters kitchen={kitchen} />
+          </header>
 
-      {Object.keys(kitchen.orders).some(isExample) && (
-        <p className="notice">
-          These orders are examples.{' '}
-          <button
-            className="link"
-            onClick={() => {
-              setDeleted(null)
-              dispatch({ type: 'clear-examples' })
-            }}
-          >
-            Clear them
-          </button>
-        </p>
-      )}
+          {in3D && <p className="entrance__cue">Scroll to walk through the kitchen. Tap anyone in it to say hello.</p>}
 
-      <Board kitchen={kitchen} today={today} onMove={move} onEdit={setForm} />
+          {!saved && (
+            <p className="notice notice--problem" role="status">
+              This browser isn't letting Order Up save. Your orders will be gone after a refresh.
+            </p>
+          )}
+
+          {Object.keys(kitchen.orders).some(isExample) && (
+            <p className="notice">
+              These orders are examples.{' '}
+              <button
+                className="link"
+                onClick={() => {
+                  setDeleted(null)
+                  dispatch({ type: 'clear-examples' })
+                }}
+              >
+                Clear them
+              </button>
+            </p>
+          )}
+
+          {canSwitch && (
+            <p className="notice">
+              <button className="link" onClick={() => setIn3D(!in3D)}>
+                {in3D ? 'Show the plain board' : 'Show the 3D kitchen'}
+              </button>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <Board kitchen={kitchen} today={today} in3D={in3D} onMove={move} onEdit={setForm} />
 
       {form && (form === 'new' || kitchen.orders[form]) && (
         <OrderForm
@@ -106,6 +127,6 @@ export function App() {
       )}
 
       {import.meta.env.VITE_SPEED && <SpeedReadout />}
-    </>
+    </div>
   )
 }

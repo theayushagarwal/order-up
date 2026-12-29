@@ -7,10 +7,12 @@ import { LiftedTicket } from './LiftedTicket'
 import { PhoneTrays } from './PhoneTrays'
 import { useIsPhone } from './hooks'
 import { withSpokenDrags } from './spokenDrags'
+import { glideTo, stopId } from '../scene/stops'
 
 type Props = {
   kitchen: Kitchen
   today: string
+  in3D: boolean // the columns become stops in the 3D kitchen
   onMove: (id: string, to: Stage) => void
   onEdit: (id: string) => void
 }
@@ -18,8 +20,9 @@ type Props = {
 /** The ticket that was just dropped, and the colour of the copy it still has to lose. */
 export type Landing = { id: string; from: Stage }
 
-export function Board({ kitchen, today, onMove, onEdit }: Props) {
-  const isPhone = useIsPhone()
+export function Board({ kitchen, today, in3D, onMove, onEdit }: Props) {
+  const isSmall = useIsPhone()
+  const isPhone = isSmall && !in3D // the 3D kitchen shows all columns, one below the other
   const [openStage, setOpenStage] = useState<Stage>('todo')
   const [landing, setLanding] = useState<Landing | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -58,23 +61,42 @@ export function Board({ kitchen, today, onMove, onEdit }: Props) {
         </nav>
       )}
 
-      <main className="board">
-        {shownStages.map((stage) => (
-          <Column
-            key={stage}
-            stage={stage}
-            kitchen={kitchen}
-            today={today}
-            showHeading={!isPhone}
-            landing={landing}
-            onLanded={clearLanding}
-            onMove={onMove}
-            onEdit={onEdit}
-          />
-        ))}
+      <main className={in3D ? 'stops' : 'board'}>
+        {shownStages.map((stage) => {
+          const column = (
+            <Column
+              key={stage}
+              stage={stage}
+              kitchen={kitchen}
+              today={today}
+              showHeading={!isPhone}
+              landing={landing}
+              onLanded={clearLanding}
+              onMove={onMove}
+              onEdit={onEdit}
+            />
+          )
+          if (!in3D) return column
+          return (
+            <div key={stage} id={stopId(stage)} className="stop">
+              <div className="stop__window" data-window />
+              {column}
+            </div>
+          )
+        })}
       </main>
 
-      {isPhone && dragging && <PhoneTrays />}
+      {in3D && (
+        <nav className="stop-nav" aria-label="Stages">
+          {STAGES.map((stage) => (
+            <button key={stage} className={`sheet--${stage}`} onClick={() => glideTo(stopId(stage))}>
+              {STAGE_NAMES[stage]} {kitchen.columns[stage].length}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      {(isPhone || in3D) && dragging && <PhoneTrays />}
 
       <DragOverlay dropAnimation={null}>
         {(source) => {
