@@ -175,7 +175,7 @@
   transform-origin: 20% 0;
   pointer-events: none;
   transform: translateZ(2px);
-  animation: come-away var(--tear-time) cubic-bezier(0.5, 0, 0.7, 0.3) both;
+  animation: come-away var(--tear-time) ease-in both;
 }
 
 .strip {
@@ -184,8 +184,8 @@
   height: var(--strip);
   transform-style: preserve-3d;
   transform-origin: 50% 0;
-  animation: curl calc(var(--tear-time) * 0.62) ease-in both;
-  animation-delay: calc((var(--strips) - 1 - var(--i)) * 26ms);
+  animation: curl calc(var(--tear-time) * 0.5) ease-in-out both;
+  animation-delay: calc((var(--strips) - 1 - var(--i)) * 30ms);
 }
 
 .strip > .strip {
@@ -211,12 +211,12 @@
   position: absolute;
   inset: 0;
   background: #1c2752;
-  animation: turn-dark calc(var(--tear-time) * 0.62) ease-in both;
-  animation-delay: inherit;
+  animation: turn-dark calc(var(--tear-time) * 0.5) ease-in-out both;
+  animation-delay: calc((var(--strips) - 1 - var(--i)) * 30ms);
 }
 
 .strip__back::after {
-  --dark: 0.16;
+  --dark: 0.1;
 }
 
 .strip__front,
@@ -227,7 +227,7 @@
 
 @keyframes curl {
   to {
-    transform: rotateX(24deg);
+    transform: rotateX(19deg);
   }
 }
 
@@ -236,13 +236,13 @@
     opacity: 0;
   }
   to {
-    opacity: var(--dark, 0.22);
+    opacity: var(--dark, 0.28);
   }
 }
 
 @keyframes come-away {
   0%,
-  42% {
+  50% {
     transform: translate3d(0, 0, 2px);
     opacity: 1;
   }
@@ -250,7 +250,7 @@
     opacity: 1;
   }
   100% {
-    transform: translate3d(3.5rem, -5rem, 190px) rotateZ(16deg) rotateY(-24deg);
+    transform: translate3d(4.4rem, -7rem, 110px) rotateZ(14deg) rotateY(-20deg);
     opacity: 0;
   }
 }

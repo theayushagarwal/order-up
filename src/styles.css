@@ -23,6 +23,7 @@
 
 body {
   margin: 0;
+  overflow-x: clip; /* a ticket that flies past the edge must not make the page wider */
   min-height: 100dvh;
 }
 

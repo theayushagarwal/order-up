@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Stage } from '../kitchen/types'
 
-const STRIPS = 7
+const STRIPS = 10
 const LASTS = 760 // milliseconds, the same as --tear-time in ticket.css
 
 type Props = {
