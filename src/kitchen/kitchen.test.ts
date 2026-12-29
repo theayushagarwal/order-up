@@ -60,6 +60,13 @@ describe('kitchenReducer', () => {
     expect(kitchenReducer(start, { type: 'move', id: 'demo-119', to: 'todo' })).toBe(start)
     expect(kitchenReducer(start, { type: 'move', id: 'missing', to: 'todo' })).toBe(start)
   })
+  it('clears the examples and keeps your own orders', () => {
+    const mine = kitchenReducer(start, { type: 'add', draft, id: 'mine' })
+    const after = kitchenReducer(mine, { type: 'clear-examples' })
+    expect(Object.keys(after.orders)).toEqual(['mine'])
+    expect(after.columns).toEqual({ todo: ['mine'], progress: [], served: [] })
+    expect(after.chefs.map((c) => c.name)).toEqual(['Dev'])
+  })
   it('stops at Served', () => {
     expect(nextStage('todo')).toBe('progress')
     expect(nextStage('served')).toBeUndefined()

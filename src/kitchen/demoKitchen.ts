@@ -1,11 +1,14 @@
 import { addDays } from './dates'
 import type { Kitchen, Order, Priority } from './types'
 
+const EXAMPLE = 'demo-'
+export const isExample = (orderId: string) => orderId.startsWith(EXAMPLE)
+
 // Example orders for a first visit. Deadlines count from today, so the demo never goes stale.
 export function demoKitchen(today: string): Kitchen {
   const orders: Record<string, Order> = {}
   const add = (no: number, title: string, chefId: string, days: number, priority: Priority) => {
-    const id = `demo-${no}`
+    const id = `${EXAMPLE}${no}`
     orders[id] = { id, no, title, chefId, deadline: addDays(today, days), priority }
     return id
   }

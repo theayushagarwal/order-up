@@ -2,7 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { Board } from './board/Board'
 import { OrderForm } from './form/OrderForm'
 import { toDateText } from './kitchen/dates'
-import { demoKitchen } from './kitchen/demoKitchen'
+import { demoKitchen, isExample } from './kitchen/demoKitchen'
 import { kitchenReducer } from './kitchen/kitchenReducer'
 import type { Stage } from './kitchen/types'
 import { loadKitchen, saveKitchen } from './kitchen/storage'
@@ -38,8 +38,17 @@ export function App() {
       </header>
 
       {!saved && (
-        <p className="notice" role="status">
+        <p className="notice notice--problem" role="status">
           This browser isn't letting Order Up save. Your orders will be gone after a refresh.
+        </p>
+      )}
+
+      {Object.keys(kitchen.orders).some(isExample) && (
+        <p className="notice">
+          These orders are examples.{' '}
+          <button className="link" onClick={() => dispatch({ type: 'clear-examples' })}>
+            Clear them
+          </button>
         </p>
       )}
 

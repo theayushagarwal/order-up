@@ -1,9 +1,11 @@
 import type { OrderDraft } from './checkOrder'
+import { isExample } from './demoKitchen'
 import { STAGES, type Kitchen, type Stage } from './types'
 
 export type KitchenAction =
   | { type: 'add'; draft: OrderDraft; id: string }
   | { type: 'move'; id: string; to: Stage }
+  | { type: 'clear-examples' }
 
 export function stageOf(kitchen: Kitchen, id: string): Stage | undefined {
   return STAGES.find((stage) => kitchen.columns[stage].includes(id))
@@ -49,6 +51,21 @@ export function kitchenReducer(kitchen: Kitchen, action: KitchenAction): Kitchen
           [from]: kitchen.columns[from].filter((id) => id !== action.id),
           [action.to]: [action.id, ...kitchen.columns[action.to]],
         },
+      }
+    }
+
+    case 'clear-examples': {
+      const orders = Object.fromEntries(
+        Object.entries(kitchen.orders).filter(([id]) => !isExample(id)),
+      )
+      const keep = (ids: string[]) => ids.filter((id) => orders[id])
+      const { todo, progress, served } = kitchen.columns
+      const busy = new Set(Object.values(orders).map((order) => order.chefId))
+      return {
+        ...kitchen,
+        orders,
+        chefs: kitchen.chefs.filter((chef) => busy.has(chef.id)),
+        columns: { todo: keep(todo), progress: keep(progress), served: keep(served) },
       }
     }
   }

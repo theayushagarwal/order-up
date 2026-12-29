@@ -1,5 +1,6 @@
 /* Colours of the kitchen counter and the three copies of the order pad. */
 :root {
+  color-scheme: light; /* paper stays white, also on a phone in dark mode */
   --steel: #cbd3d6;
   --white: #fcfdfc;
   --yellow: #f9e07f;
@@ -113,7 +114,20 @@ input {
 .notice {
   max-width: 78rem;
   margin: 0 auto;
-  padding: 0.5rem 1.25rem;
+  padding: 0.25rem 1.25rem 0.75rem;
+}
+
+.notice--problem {
   color: var(--red);
   font-weight: 600;
+}
+
+.link {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
 }
