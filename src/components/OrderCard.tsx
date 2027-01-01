@@ -53,13 +53,13 @@ export function TicketFace({ order, chef, stage, today, live = false }: FaceProp
   return (
     <article data-paper className={`sheet px-4 pt-2 pb-3 text-ink transition-colors ${PAPER[stage]}`}>
       <p className="-mx-4 mb-1.5 flex items-center gap-3 border-b-[1.5px] border-dashed border-ink/50 px-4 pt-1 pb-1.5">
-        <span className="font-bold text-stamp">No. {String(order.no).padStart(4, '0')}</span>
+        <span className="font-bold whitespace-nowrap text-stamp">No. {String(order.no).padStart(4, '0')}</span>
         {live && (
           <button className="relative text-sm underline after:absolute after:-inset-3" aria-label={`Edit: ${order.title}`} onClick={() => openForm(order.id)}>
             Edit
           </button>
         )}
-        <time dateTime={order.deadline} className="ml-auto">
+        <time dateTime={order.deadline} className="ml-auto whitespace-nowrap">
           {dueLabel(order.deadline, today)}
         </time>
       </p>

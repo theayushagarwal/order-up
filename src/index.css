@@ -3,6 +3,8 @@
 /* The colours and fonts of Order Up. Tailwind turns each one into classes, so
    --color-copper gives bg-copper, text-copper and so on. */
 @theme {
+  --breakpoint-md: 820px; /* the same width as useIsPhone in hooks/useMedia.ts */
+
   --color-bottle: #17392f; /* the glazed wall tiles */
   --color-bottle-deep: #0f2821;
   --color-bottle-light: #24544a;
