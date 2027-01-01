@@ -18,7 +18,7 @@ export function StationTarget({ stage }: { stage: Stage }) {
 
   return (
     <mesh
-      position={[0, 1.15, 0]}
+      position={[0, 1.1, -0.28]}
       visible={false}
       onPointerOver={() => setHovered(true)}
       onPointerOut={() => setHovered(false)}
@@ -27,7 +27,7 @@ export function StationTarget({ stage }: { stage: Stage }) {
         if (event.delta < SLIP) pickStation(stage)
       }}
     >
-      <boxGeometry args={[STATION_WIDTH + 0.5, 2.3, 1.7]} />
+      <boxGeometry args={[STATION_WIDTH, 2.2, 1.4]} />
     </mesh>
   )
 }
