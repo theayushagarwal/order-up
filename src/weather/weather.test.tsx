@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { advice } from './advice'
 import { findPlaces } from './openMeteo'
-import { WeatherLine } from './WeatherLine'
+import { WeatherLine } from '../components/WeatherLine'
 
 const answer = (body: object) => Promise.resolve({ ok: true, json: () => Promise.resolve(body) })
 const daily = (rain: number, high: number) =>

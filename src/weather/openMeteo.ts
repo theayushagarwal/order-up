@@ -1,4 +1,4 @@
-import type { Place } from '../kitchen/types'
+import type { Place } from '../store/types'
 
 // Talks to Open-Meteo (https://open-meteo.com). It needs no key for
 // non-commercial use. It asks for a visible link beside its data.

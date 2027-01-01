@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+/* The colours and fonts of Order Up. Tailwind turns each one into classes, so
+   --color-copper gives bg-copper, text-copper and so on. */
+@theme {
+  --color-bottle: #17392f; /* the glazed wall tiles */
+  --color-bottle-deep: #0f2821;
+  --color-bottle-light: #24544a;
+  --color-copper: #e09a63; /* the hood and the pans */
+  --color-steel: #cfd8d6;
+  --color-paper: #fcfdfc; /* first copy of the order pad: To Do */
+  --color-paper-yellow: #f9e07f; /* second copy: In Progress */
+  --color-paper-pink: #f9cdc2; /* third copy: Served */
+  --color-ink: #232c73; /* pen and print */
+  --color-stamp: #b3202c;
+
+  --font-print: 'Anek Latin Variable', system-ui, sans-serif;
+  --font-pen: 'Kalam', cursive;
+
+  --animate-tear: tear 620ms cubic-bezier(0.5, 0, 0.8, 0.5) forwards;
+  --animate-hang: hang 640ms ease-out;
+  --animate-lift-off: lift-off 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-light-up: light-up 1.4s ease-out;
+
+  /* The old copy comes off the pad. */
+  @keyframes tear {
+    30% {
+      transform: rotateX(24deg);
+    }
+    to {
+      transform: translate(3.5rem, -5rem) rotateX(38deg) rotateZ(13deg);
+      opacity: 0;
+    }
+  }
+  /* A ticket that was just hung swings until it is still. */
+  @keyframes hang {
+    from {
+      transform: rotateX(-24deg);
+    }
+    40% {
+      transform: rotateX(12deg);
+    }
+    70% {
+      transform: rotateX(-5deg);
+    }
+  }
+  @keyframes lift-off {
+    from {
+      transform: translateY(2.5rem) rotateX(-20deg);
+      opacity: 0;
+    }
+  }
+  @keyframes light-up {
+    from {
+      box-shadow: 0 0 0 4px var(--color-copper);
+    }
+    to {
+      box-shadow: 0 0 0 14px #e09a6300;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: var(--color-bottle-deep);
+    color: var(--color-paper);
+    font: 500 1rem/1.4 var(--font-print);
+  }
+  button,
+  select,
+  label {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-copper);
+    outline-offset: 2px;
+  }
+  [data-paper] :focus-visible {
+    outline-color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Glazed wall tiles behind the board, drawn with two gradients. */
+  .tiles {
+    background:
+      linear-gradient(#0f282100 60%, #0f2821a6),
+      linear-gradient(#0b1f1966 2px, #0000 2px) 0 0 / 100% 44px,
+      linear-gradient(90deg, #0b1f1966 2px, #0000 2px) 0 0 / 88px 44px,
+      var(--color-bottle);
+  }
+  /* The half holes left by the pad's perforation, and light on the curled end. */
+  .sheet {
+    --holes: radial-gradient(circle at 50% 0, #0000 2.6px, #000 3.1px) 0 0 / 11px 100% repeat-x;
+    mask: var(--holes);
+    background-image: linear-gradient(#1c27522e, #1c275200 1rem, #1c275200 74%, #ffffff8c 90%, #1c27521f);
+  }
+  /* Handwriting sits on ruled lines. */
+  .ruled {
+    line-height: 1.75rem;
+    background: repeating-linear-gradient(#0000 0 calc(1.75rem - 1px), #232c7330 0 1.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
