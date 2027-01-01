@@ -1,4 +1,5 @@
 import { AppHeader } from './components/AppHeader'
+import { ChatModal } from './components/ChatModal'
 import { KanbanBoard } from './components/KanbanBoard'
 import { KitchenView } from './components/KitchenView'
 import { OrderModal } from './components/OrderModal'
@@ -41,7 +42,8 @@ export function App() {
         </button>
       )}
 
-      {form && <OrderModal key={form} form={form} />}
+      {form === 'chat' && <ChatModal />}
+      {form && form !== 'chat' && <OrderModal key={form} form={form} />}
       <Toasts />
       {import.meta.env.VITE_SPEED && <SpeedReadout />}
     </div>

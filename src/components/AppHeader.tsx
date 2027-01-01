@@ -17,6 +17,11 @@ export function AppHeader() {
       <div className="flex items-center gap-3">
         <QualityToggle />
         {!isPhone && (
+          <button onClick={() => openForm('chat')} className="min-h-11 px-2 font-semibold underline">
+            Paste chat
+          </button>
+        )}
+        {!isPhone && (
           <button
             onClick={() => openForm('new')}
             className="min-h-11 bg-copper px-5 font-bold text-bottle-deep transition hover:brightness-110 active:translate-y-0.5"

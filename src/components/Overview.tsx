@@ -14,11 +14,15 @@ export function Overview() {
   const kitchen = useOrderStore((state) => state.kitchen)
   const filters = useOrderStore((state) => state.filters)
   const setFocus = useViewStore((state) => state.setFocus)
+  const openForm = useViewStore((state) => state.openForm)
   const next = upNext(kitchen, filters)
 
   return (
     <div className="grid gap-6">
       <KitchenSummary />
+      <button className="min-h-11 justify-self-start border-2 border-copper px-4 font-bold" onClick={() => openForm('chat')}>
+        Paste a group chat
+      </button>
       <section aria-labelledby="next-title">
         <h2 id="next-title" className="mb-2 text-xl font-bold">
           Due next

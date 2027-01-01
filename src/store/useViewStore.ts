@@ -16,7 +16,7 @@ type ViewStore = {
   glance: Stage | null // the camera looks here for a moment, then goes back
   quality: Quality
   slowedDown: boolean // true when the app itself lowered the quality
-  form: string | null // 'new', or the id of the order being edited
+  form: string | null // 'new', 'chat', or the id of the order being edited
   toasts: Toast[]
   setFocus: (focus: Focus) => void
   pickStation: (stage: Stage) => void
