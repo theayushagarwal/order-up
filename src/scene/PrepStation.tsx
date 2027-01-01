@@ -10,6 +10,7 @@ import { calm } from './motion'
 import type { Parts } from './parts'
 import { PendantLamps } from './PendantLamps'
 import { ball, box, spun, tube } from './shapes'
+import { signals } from './signals'
 import { StationTarget } from './StationTarget'
 import { Cook } from './staff/Cook'
 import { useKitchenEvent } from './useKitchenEvent'
@@ -43,6 +44,7 @@ function Tickets() {
   useFrame(({ clock }, delta) => {
     const dt = calm(delta)
     group.current?.children.forEach((ticket, i) => {
+      ticket.visible = !(signals.carryingTicket.current && i === count - 1)
       const swing = swings.current[i]
       const breeze = Math.sin(clock.elapsedTime * 1.3 + i * 0.8) * 0.9
       swing.speed += (-swing.turn * 60 - swing.speed * 2.6 + breeze) * dt

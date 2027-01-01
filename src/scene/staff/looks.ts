@@ -16,12 +16,12 @@ function addApron(parts: Parts, color: string, build = 1, bib = false) {
 }
 
 const addBrows = (parts: Parts, color: string) => {
-  for (const side of [-1, 1]) parts.add('matte', pill(0.0042, 0.026, 8), { at: [side * 0.034, 0.149, 0.0935], turn: [0, side * 0.3, Math.PI / 2 - side * 0.14], color })
+  for (const side of [-1, 1]) parts.add('cloth', pill(0.0042, 0.026, 8), { at: [side * 0.034, 0.149, 0.0935], turn: [0, side * 0.3, Math.PI / 2 - side * 0.1], color })
 }
 
 /** The head chef: double-breasted white jacket, red scarf, tall hat, moustache. */
 export const CHEF: Look = {
-  skin: '#9a6142',
+  skin: '#c48d67',
   body: (parts) => {
     const build = 1.13
     addTorso(parts, WHITE, build)
@@ -29,7 +29,7 @@ export const CHEF: Look = {
     // The jacket's front flap and its two rows of buttons.
     parts.add('cloth', box(0.15, 0.36, 0.012, 0.005), { at: [0.02, 0.29, 0.131], turn: [0.02, 0, 0], color: '#f6f3ec' })
     for (const side of [-1, 1]) {
-      for (let i = 0; i < 4; i++) parts.add('ceramic', ball(0.0085, 10), { at: [0.02 + side * 0.055, 0.15 + i * 0.085, 0.139], size: [1, 1, 0.6], color: '#2a2c33' })
+      for (let i = 0; i < 4; i++) parts.add('cloth', ball(0.0085, 10), { at: [0.02 + side * 0.055, 0.15 + i * 0.085, 0.139], size: [1, 1, 0.6], color: '#2a2c33' })
     }
     parts
       .add('cloth', ring(0.062, 0.02), { at: [0, 0.545, 0.004], turn: [Math.PI / 2 - 0.15, 0, 0], color: '#a8242c' })
@@ -44,9 +44,9 @@ export const CHEF: Look = {
       const turn = (i / 14) * Math.PI * 2
       parts.add('cloth', pill(0.011, 0.085, 8), { at: [Math.sin(turn) * 0.126, 0.335, Math.cos(turn) * 0.126 - 0.008], turn: [Math.cos(turn) * 0.18, 0, -Math.sin(turn) * 0.18], color: '#faf7f0' })
     }
-    parts.add('matte', ball(0.098, 24), { at: [0, 0.135, -0.022], size: [0.96, 0.98, 0.96], color: HAIR })
+    parts.add('cloth', ball(0.098, 24), { at: [0, 0.135, -0.022], size: [0.96, 0.98, 0.96], color: HAIR })
     addBrows(parts, HAIR)
-    for (const side of [-1, 1]) parts.add('matte', pill(0.0085, 0.034, 10), { at: [side * 0.021, 0.073, 0.099], turn: [0, side * 0.35, Math.PI / 2 + side * 0.3], color: HAIR })
+    for (const side of [-1, 1]) parts.add('cloth', pill(0.0085, 0.034, 10), { at: [side * 0.021, 0.073, 0.099], turn: [0, side * 0.35, Math.PI / 2 + side * 0.3], color: HAIR })
   },
   sleeve: (parts) => addSleeve(parts, WHITE),
   cuff: (parts) => addCuff(parts, WHITE),
@@ -55,7 +55,7 @@ export const CHEF: Look = {
 
 /** The cook at the prep counter: green jacket, tied-up hair under a band. */
 export const COOK: Look = {
-  skin: '#b87f5c',
+  skin: '#d6a581',
   body: (parts) => {
     addTorso(parts, '#e9e4d9', 0.97)
     addApron(parts, BOTTLE, 0.97, true)
@@ -63,8 +63,8 @@ export const COOK: Look = {
   },
   head: (parts) => {
     parts
-      .add('matte', ball(0.104, 26), { at: [0, 0.15, -0.016], size: [0.95, 1.06, 1], color: HAIR })
-      .add('matte', ball(0.045, 18), { at: [0, 0.235, -0.07], color: HAIR })
+      .add('cloth', ball(0.104, 26), { at: [0, 0.15, -0.016], size: [0.95, 1.06, 1], color: HAIR })
+      .add('cloth', ball(0.045, 18), { at: [0, 0.235, -0.07], color: HAIR })
       .add('cloth', ring(0.096, 0.014), { at: [0, 0.186, -0.004], turn: [Math.PI / 2 - 0.22, 0, 0], size: [0.95, 1.06, 1.3], color: '#b5532f' })
     addBrows(parts, HAIR)
   },
@@ -75,7 +75,7 @@ export const COOK: Look = {
 
 /** The waiter: white shirt, green waistcoat, bow tie, long dark apron. */
 export const WAITER: Look = {
-  skin: '#a8704d',
+  skin: '#cd9a75',
   body: (parts) => {
     addTorso(parts, BOTTLE, 1)
     parts
@@ -87,13 +87,13 @@ export const WAITER: Look = {
     for (const side of [-1, 1]) {
       parts.add('cloth', tube(0.006, 0.019, 0.04, 10), { at: [side * 0.024, 0.527, 0.073], turn: [0, 0, side * (Math.PI / 2)], size: [1, 1, 0.6], color: '#15171a' })
     }
-    for (let i = 0; i < 3; i++) parts.add('brass', ball(0.006, 8), { at: [0, 0.14 + i * 0.07, 0.108 + i * 0.003], color: '#e0b878' })
+    for (let i = 0; i < 3; i++) parts.add('cloth', ball(0.006, 8), { at: [0, 0.14 + i * 0.07, 0.108 + i * 0.003], color: '#e0b878' })
   },
   head: (parts) => {
     parts
-      .add('matte', ball(0.103, 26), { at: [0, 0.158, -0.018], size: [0.95, 1.02, 1], color: HAIR })
-      .add('matte', ball(0.06, 20), { at: [-0.02, 0.232, 0.034], size: [1.35, 0.55, 0.95], color: HAIR })
-      .add('matte', ball(0.045, 16), { at: [0.05, 0.226, 0.03], size: [1, 0.55, 0.9], color: HAIR })
+      .add('cloth', ball(0.103, 26), { at: [0, 0.158, -0.018], size: [0.95, 1.02, 1], color: HAIR })
+      .add('cloth', ball(0.06, 20), { at: [-0.02, 0.232, 0.034], size: [1.35, 0.55, 0.95], color: HAIR })
+      .add('cloth', ball(0.045, 16), { at: [0.05, 0.226, 0.03], size: [1, 0.55, 0.9], color: HAIR })
     addBrows(parts, HAIR)
   },
   sleeve: (parts) => addSleeve(parts, WHITE),

@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 import { Group, Vector3 } from 'three'
 import { Model } from '../Model'
 import type { Parts } from '../parts'
-import { ball, box, pill, spun, tube } from '../shapes'
+import { ball, box, pill, ring, spun, tube } from '../shapes'
 
 /**
  * A person is a few solid pieces joined like a puppet. Each joint is a Group,
@@ -96,7 +96,8 @@ function addFace(parts: Parts, skin: string) {
     .add('skin', pill(0.0105, 0.032, 10), { at: [0, 0.11, 0.1], turn: [-0.28, 0, 0], color: skin })
     .add('skin', ball(0.0155, 12), { at: [0, 0.092, 0.108], size: [1.15, 0.8, 0.9], color: skin })
     // Mouth
-    .add('skin', pill(0.0055, 0.03, 8), { at: [0, 0.058, 0.0925], turn: [0, 0, Math.PI / 2], color: '#8f4a3c' })
+    // A small smile: the lower part of a ring
+    .add('skin', ring(0.03, 0.0042, Math.PI * 0.5), { at: [0, 0.086, 0.088], turn: [0.25, 0, Math.PI * 1.25], color: '#9a4f40' })
   for (const side of [-1, 1]) {
     parts.add('skin', ball(0.024, 12), { at: [side * 0.09, 0.112, -0.006], size: [0.45, 1.15, 0.8], color: skin })
   }
@@ -105,8 +106,8 @@ function addFace(parts: Parts, skin: string) {
 function addEyes(parts: Parts) {
   for (const side of [-1, 1]) {
     parts
-      .add('ceramic', ball(0.0135, 12), { at: [side * 0.033, 0, -0.005], size: [1.15, 0.72, 0.6], color: '#efe9e0' })
-      .add('ceramic', ball(0.0078, 10), { at: [side * 0.033, 0, 0.0005], size: [1, 1, 0.55], color: '#20140f' })
+      .add('skin', ball(0.0135, 12), { at: [side * 0.033, 0, -0.005], size: [1.15, 0.72, 0.6], color: '#efe9e0' })
+      .add('skin', ball(0.0078, 10), { at: [side * 0.033, 0, 0.0005], size: [1, 1, 0.55], color: '#20140f' })
   }
 }
 
@@ -164,27 +165,27 @@ export function idle(rig: Rig, time: number) {
 export function addTorso(parts: Parts, color: string, build = 1) {
   parts.add(
     'cloth',
-    spun([[0, -0.1], [0.155, -0.1], [0.158, -0.02], [0.148, 0.1], [0.16, 0.24], [0.178, 0.36], [0.172, 0.44], [0.13, 0.505], [0.07, 0.545], [0, 0.55]], 32),
+    spun([[0, -0.1], [0.155, -0.1], [0.158, -0.02], [0.148, 0.1], [0.16, 0.24], [0.184, 0.36], [0.19, 0.44], [0.145, 0.508], [0.07, 0.545], [0, 0.55]], 32),
     { size: [build, 1, 0.68 * build], color },
   )
 }
 
 export function addSleeve(parts: Parts, color: string) {
   parts
-    .add('cloth', ball(0.066, 18), { at: [0, -0.005, 0], size: [1, 1.05, 1], color })
-    .add('cloth', tube(0.063, 0.05, UPPER_ARM, 18), { at: [0, -UPPER_ARM / 2, 0], color })
-    .add('cloth', ball(0.05, 14), { at: [0, -UPPER_ARM, 0], color })
+    .add('cloth', ball(0.055, 18), { at: [0, -0.008, 0], size: [1, 1.05, 1], color })
+    .add('cloth', tube(0.054, 0.045, UPPER_ARM, 18), { at: [0, -UPPER_ARM / 2, 0], color })
+    .add('cloth', ball(0.045, 14), { at: [0, -UPPER_ARM, 0], color })
 }
 
 export function addCuff(parts: Parts, color: string) {
   parts
-    .add('cloth', tube(0.05, 0.039, FOREARM - 0.02, 18), { at: [0, -(FOREARM - 0.02) / 2, 0], color })
-    .add('cloth', tube(0.043, 0.043, 0.045, 18), { at: [0, -FOREARM + 0.035, 0], color })
+    .add('cloth', tube(0.045, 0.036, FOREARM - 0.02, 18), { at: [0, -(FOREARM - 0.02) / 2, 0], color })
+    .add('cloth', tube(0.04, 0.04, 0.045, 18), { at: [0, -FOREARM + 0.035, 0], color })
 }
 
 export function addLeg(parts: Parts, trousers: string, shoes: string) {
   parts
     .add('cloth', tube(0.088, 0.064, 0.46, 18), { at: [0, -0.2, 0], color: trousers })
     .add('cloth', tube(0.064, 0.056, 0.42, 18), { at: [0, -0.63, 0], color: trousers })
-    .add('ceramic', box(0.092, 0.065, 0.25, 0.03), { at: [0, -0.885, 0.045], color: shoes })
+    .add('cloth', box(0.092, 0.065, 0.25, 0.03), { at: [0, -0.885, 0.045], color: shoes })
 }

@@ -6,14 +6,15 @@ import { addCloche, addTicket, addTray, DISHES } from '../dishes'
 import { AISLE_Z, STATION_X } from '../layout'
 import { Model } from '../Model'
 import { calm, Script, smooth } from '../motion'
-import { passSignals } from '../passSignals'
+import { signals } from '../signals'
 import { BELL, MAX_PLATES, plateAt } from '../PassCounter'
 import { MAX_TICKETS, RAIL, ticketX } from '../PrepStation'
 import { useKitchenEvent } from '../useKitchenEvent'
 import { WAITER } from './looks'
 import { idle, Person, poseArm, reach, useRig, walk } from './Person'
 
-const HOME = new Vector3(STATION_X.served + 1.02, 0, AISLE_Z)
+// In the gap between the stove and the pass.
+const HOME = new Vector3((STATION_X.progress + STATION_X.served) / 2, 0, 0.1)
 const CLOSE = 0.7 // how near to a counter the waiter steps
 const BACK = Math.PI * 0.9 // turned towards the counter
 
@@ -40,18 +41,19 @@ export function Waiter() {
     const at = rig.root.position
     if (me.first) at.copy(HOME)
     me.first = false
-    const dx = me.goal.x - at.x
-    const dz = me.goal.z - at.z
+    const next = nextPoint(at, me.goal, me.spare)
+    const dx = next.x - at.x
+    const dz = next.z - at.z
     const far = Math.hypot(dx, dz)
     me.pace = MathUtils.damp(me.pace, far > 0.03 ? Math.min(0.7 + far * 1.5, 4.2) : 0, 8, dt)
     const step = Math.min(far, me.pace * dt)
     if (far > 0.0001) at.set(at.x + (dx / far) * step, 0, at.z + (dz / far) * step)
-    me.far = far - step
+    me.far = Math.hypot(me.goal.x - at.x, me.goal.z - at.z)
     const size = Math.min(step / dt / 2, 1)
     me.stride += step * 1.7
     walk(rig, me.stride, size)
     idle(rig, time + 1)
-    const facing = far > 0.06 ? Math.atan2(dx, dz) : (me.face ?? -0.35 + Math.sin(time * 0.4) * 0.12)
+    const facing = far > 0.06 ? Math.atan2(dx, dz) : (me.face ?? 0.12 + Math.sin(time * 0.4) * 0.12)
     rig.root.rotation.y = turnTowards(rig.root.rotation.y, facing, dt)
     rig.head.rotation.set(0.05 + Math.sin(time * 0.7) * 0.03, me.face === null ? Math.sin(time * 0.5) * 0.25 : 0, 0)
     rig.root.updateWorldMatrix(true, true)
@@ -115,16 +117,18 @@ function rest(me: Act) {
   me.face = me.hand = me.dishAt = me.covered = null
   me.hasTicket = false
   me.clocheUp = 0
-  passSignals.carrying.current = false
+  signals.carryingDish.current = signals.carryingTicket.current = false
 }
 
 const arrived = (me: Act) => () => me.far < 0.03
 
 /** Walks to the rail with the new ticket and hangs it at the end of the row. */
 function hangTicket(me: Act) {
+  if (me.script.full) return
   const { todo } = useOrderStore.getState().kitchen.columns
   const x = STATION_X.todo + ticketX(Math.min(todo.length, MAX_TICKETS) - 1)
   const slot = new Vector3(x, RAIL.y, RAIL.z + 0.03)
+  signals.carryingTicket.current = true
   me.script.add(
     {
       lasts: 0.01,
@@ -135,18 +139,19 @@ function hangTicket(me: Act) {
     },
     { until: arrived(me), play: () => (me.hand = me.spare.clone().set(me.trayAt.x - 0.1, 1.25, me.trayAt.z + 0.2)) },
     { lasts: 0.55, play: (k) => ((me.face = BACK), (me.hand = new Vector3(x, 1.25, 0.5).lerp(slot, smooth(k)))) },
-    { lasts: 0.35, play: () => (me.hasTicket = false) },
+    { lasts: 0.35, play: () => (me.hasTicket = signals.carryingTicket.current = false) },
     { lasts: 0.5, play: () => (me.hand = null) },
   )
 }
 
 /** Puts the covered dish down, rings the bell and lifts the cloche. */
 function serveDish(me: Act) {
+  if (me.script.full) return
   const { served } = useOrderStore.getState().kitchen.columns
   const [px, py, pz] = plateAt(Math.min(served.length, MAX_PLATES) - 1)
   const spot = new Vector3(STATION_X.served + px, py, pz)
   const bell = new Vector3(STATION_X.served + BELL[0], BELL[1] + 0.1, BELL[2])
-  passSignals.carrying.current = true
+  signals.carryingDish.current = true
   me.script.add(
     { lasts: 0.01, end: () => me.goal.set(spot.x + 0.22, 0, CLOSE) },
     { until: arrived(me), play: () => (me.dishAt = me.covered = me.trayAt) },
@@ -160,7 +165,7 @@ function serveDish(me: Act) {
         me.hand = at
       },
       end: () => {
-        passSignals.carrying.current = false
+        signals.carryingDish.current = false
         me.dishAt = null
         me.covered = spot
       },
@@ -168,7 +173,7 @@ function serveDish(me: Act) {
     { lasts: 0.6, play: (k) => ((me.clocheUp = smooth(k)), (me.hand = spot.clone().setY(spot.y + 0.14 + k * 0.3))), end: () => ((me.covered = null), (me.clocheUp = 0)) },
     { lasts: 0.01, end: () => me.goal.set(bell.x - 0.12, 0, CLOSE) },
     { until: arrived(me), play: () => (me.hand = null) },
-    { lasts: 0.35, play: (k) => ((me.face = BACK), (me.hand = bell.clone().setY(bell.y + 0.16 * (1 - k)))), end: () => (passSignals.pulse.current = 1) },
+    { lasts: 0.35, play: (k) => ((me.face = BACK), (me.hand = bell.clone().setY(bell.y + 0.16 * (1 - k)))), end: () => (signals.pulse.current = 1) },
     { lasts: 0.4, play: () => (me.hand = bell) },
     { lasts: 0.3, play: () => (me.hand = null) },
   )
@@ -178,6 +183,12 @@ function place(thing: RefObject<Group | null>, at: Vector3 | null, up: number, v
   if (!thing.current) return
   thing.current.visible = visible && at !== null
   if (at) thing.current.position.set(at.x, at.y + up, at.z)
+}
+
+/** Steps out of the gap first, then walks along the aisle, so nobody walks through a counter. */
+function nextPoint(at: Vector3, goal: Vector3, into: Vector3) {
+  if (Math.abs(goal.x - at.x) < 0.04) return into.copy(goal)
+  return at.z < AISLE_Z - 0.05 ? into.set(at.x, 0, AISLE_Z) : into.set(goal.x, 0, AISLE_Z)
 }
 
 /** Turns the short way round. */

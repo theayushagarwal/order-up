@@ -29,7 +29,7 @@ export function Lighting() {
 
   return (
     <>
-      <hemisphereLight args={['#ffe2bd', '#3d2c22', 0.75]} />
+      <hemisphereLight args={['#ffe2bd', '#5a4536', 1.15]} />
       <directionalLight
         position={[-3.2, 5.2, 4.4]}
         intensity={2.5}
@@ -47,7 +47,9 @@ export function Lighting() {
         <Lightformer intensity={5} color="#ffd9a6" position={[0, 5, 1]} rotation-x={Math.PI / 2} scale={[12, 1.2, 1]} />
         <Lightformer intensity={2.2} color="#ffe9cf" position={[-5, 2, 4]} target={[0, 1, 0]} scale={[2, 3, 1]} />
         <Lightformer intensity={1.2} color="#bcd8ff" position={[6, 2.5, 3]} target={[0, 1, 0]} scale={[1.6, 3, 1]} />
-        <Lightformer intensity={0.7} color="#ffd2a0" position={[0, 1.2, 7]} target={[0, 1, 0]} scale={[14, 1, 1]} />
+        {/* A wide, pale panel in front, so the steel doors look bright and cool. */}
+        <Lightformer intensity={1.5} color="#f3f4f0" position={[0, 2.6, 7]} target={[0, 1, 0]} scale={[16, 2.4, 1]} />
+        <Lightformer intensity={0.5} color="#dfe6e6" position={[0, 0.2, 7]} target={[0, 1, 0]} scale={[16, 1.6, 1]} />
       </Environment>
     </>
   )

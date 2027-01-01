@@ -16,8 +16,8 @@ export const lensFor = (aspect: number) => (isWide(aspect) ? WIDE_LENS : NARROW_
 const NARROW: Record<Focus, { eye: [number, number, number]; look: [number, number, number] }> = {
   overview: { eye: [5.9, 2.15, 4.6], look: [0.35, 1.12, -0.35] },
   todo: { eye: [STATION_X.todo + 0.75, 1.85, 4.35], look: [STATION_X.todo + 0.06, 1.2, -0.1] },
-  progress: { eye: [-0.55, 1.72, 4.35], look: [0, 1.27, -0.1] },
-  served: { eye: [STATION_X.served - 0.6, 1.88, 4.35], look: [STATION_X.served + 0.12, 1.16, 0] },
+  progress: { eye: [-0.5, 1.7, 4.9], look: [0.08, 1.33, -0.1] },
+  served: { eye: [STATION_X.served + 0.35, 1.9, 5.15], look: [STATION_X.served - 0.28, 1.2, 0] },
 }
 
 function shotFor(focus: Focus, aspect: number): Shot {

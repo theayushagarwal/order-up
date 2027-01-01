@@ -27,7 +27,7 @@ const FRAGMENT = `
   varying float strength;
   void main() {
     float edge = 1.0 - smoothstep(0.0, 0.5, length(gl_PointCoord - 0.5));
-    gl_FragColor = vec4(1.0, 0.965, 0.92, edge * edge * strength * 0.4);
+    gl_FragColor = vec4(1.0, 0.965, 0.92, edge * edge * strength * 0.62);
   }`
 
 type Props = {

@@ -15,6 +15,11 @@ export class Script {
     return this.steps.length > 0
   }
 
+  /** Too much to act out. Then the orders still move, but nobody runs for them. */
+  get full() {
+    return this.steps.length > 10
+  }
+
   add(...steps: Step[]) {
     this.steps.push(...steps)
   }

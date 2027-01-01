@@ -11,7 +11,8 @@ import type { Parts } from './parts'
 import { PendantLamps } from './PendantLamps'
 import { box, spun, tube } from './shapes'
 import { StationTarget } from './StationTarget'
-import { passSignals } from './passSignals'
+import { signals } from './signals'
+import { useKitchenEvent } from './useKitchenEvent'
 
 const LAMPS = [-0.78, 0, 0.78]
 export const MAX_PLATES = 5
@@ -25,7 +26,7 @@ export function PassCounter() {
       <Model build={addPass} />
       <Plates />
       <Bell />
-      <PendantLamps stage="served" places={LAMPS} height={1.86} pulse={passSignals.pulse} />
+      <PendantLamps stage="served" places={LAMPS} height={1.86} pulse={signals.pulse} />
       <StationTarget stage="served" />
     </group>
   )
@@ -39,7 +40,7 @@ function Plates() {
 
   useFrame(() => {
     group.current?.children.forEach((plate, i) => {
-      plate.visible = !(passSignals.carrying.current && i === count - 1)
+      plate.visible = !(signals.carryingDish.current && i === count - 1)
     })
   })
 
@@ -56,8 +57,10 @@ function Plates() {
 
 function Bell() {
   const bell = useRef<Group>(null)
+  // It rings as soon as an order is done, and once more when the waiter taps it.
+  useKitchenEvent('serve', () => (signals.pulse.current = 1))
   useFrame(({ clock }, dt) => {
-    const { pulse } = passSignals
+    const { pulse } = signals
     pulse.current = Math.max(0, pulse.current - calm(dt) * 0.55)
     bell.current?.rotation.set(0, 0, Math.sin(clock.elapsedTime * 46) * 0.09 * pulse.current)
   })

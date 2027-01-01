@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { CatmullRomCurve3, Color, MeshBasicMaterial, Object3D, TubeGeometry, Vector3, type InstancedMesh } from 'three'
+import { useFrame } from '@react-three/fiber'
+import { AdditiveBlending, CatmullRomCurve3, Color, MeshBasicMaterial, Object3D, TubeGeometry, Vector3, type Group, type InstancedMesh } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { STATION_WIDTH, STATION_X, WALL_Z } from './layout'
 import { useMaterials } from './materials'
@@ -22,6 +23,7 @@ export function Room() {
       <Model build={addShelves} castShadow={false} />
       <Model build={addDoor} castShadow={false} />
       <Sign />
+      <Clock />
       <CounterShade />
     </>
   )
@@ -185,6 +187,43 @@ function addDoor(parts: Parts) {
     .add('steel', box(1.0, 0.24, 0.008), { at: [x, 0.16, WALL_Z + 0.103], color: '#dfe5e4' })
 }
 
+/** A wall clock with the real time, because every order has a deadline. */
+function Clock() {
+  const hours = useRef<Group>(null)
+  const minutes = useRef<Group>(null)
+  useFrame(() => {
+    const now = new Date()
+    const minute = now.getMinutes() + now.getSeconds() / 60
+    if (minutes.current) minutes.current.rotation.z = (-minute / 60) * Math.PI * 2
+    if (hours.current) hours.current.rotation.z = (-((now.getHours() % 12) + minute / 60) / 12) * Math.PI * 2
+  })
+  return (
+    <group position={[(STATION_X.progress + STATION_X.served) / 2, 1.62, WALL_Z + 0.03]}>
+      <Model build={addClockFace} castShadow={false} />
+      <group ref={hours}>
+        <Model build={addHourHand} castShadow={false} />
+      </group>
+      <group ref={minutes}>
+        <Model build={addMinuteHand} castShadow={false} />
+      </group>
+    </group>
+  )
+}
+
+const addHourHand = (parts: Parts) => parts.add('matte', box(0.014, 0.1, 0.004), { at: [0, 0.04, 0.026], color: '#1c1712' })
+const addMinuteHand = (parts: Parts) => parts.add('matte', box(0.009, 0.145, 0.004), { at: [0, 0.06, 0.032], color: '#1c1712' })
+
+function addClockFace(parts: Parts) {
+  parts
+    .add('brass', ring(0.18, 0.016), { at: [0, 0, 0.012], color: '#dcb577' })
+    .add('ceramic', tube(0.178, 0.178, 0.02, 48), { turn: [Math.PI / 2, 0, 0], color: '#f3eee2' })
+    .add('brass', ball(0.01, 12), { at: [0, 0, 0.034], color: '#dcb577' })
+  for (let i = 0; i < 12; i++) {
+    const turn = (i / 12) * Math.PI * 2
+    parts.add('matte', box(0.008, i % 3 ? 0.014 : 0.03, 0.003), { at: [Math.sin(turn) * 0.15, Math.cos(turn) * 0.15, 0.012], turn: [0, 0, -turn], color: '#1c1712' })
+  }
+}
+
 /** Soft dark spots on the floor, so the counters stand on it and don't float. */
 function CounterShade() {
   const { spot } = useMaterials()
@@ -196,7 +235,8 @@ function CounterShade() {
   ))
 }
 
-/* The neon sign. Each letter is one or two bent tubes, drawn on a 2 by 3 grid. */
+/* The neon sign, two words on the tiles between the prep counter and the stove.
+   Each letter is one or two bent tubes, drawn on a 2 by 3 grid. */
 type Path = [number, number][]
 const LETTERS: Record<string, Path[]> = {
   O: [[[1, 0], [0.2, 0.5], [0, 1.5], [0.2, 2.5], [1, 3], [1.8, 2.5], [2, 1.5], [1.8, 0.5], [1, 0]]],
@@ -207,19 +247,35 @@ const LETTERS: Record<string, Path[]> = {
   P: [[[0, 0], [0, 1.5], [0, 2.9], [1, 3], [1.75, 2.75], [1.75, 1.75], [1, 1.35], [0.15, 1.3]]],
 }
 
+const UNIT = 0.056
+
 function Sign() {
-  const neon = useDisposable(() => new MeshBasicMaterial({ color: '#ffd28a' }))
+  const { spot } = useMaterials()
+  const neon = useDisposable(() => new MeshBasicMaterial({ color: '#ffb27a', toneMapped: false }))
+  const halo = useDisposable(() => new MeshBasicMaterial({ map: spot, color: '#ff6a35', transparent: true, opacity: 0.5, blending: AdditiveBlending, depthWrite: false }))
   const shape = useDisposable(() => {
-    const unit = 0.052
-    const tubes = [...'ORDER UP'].flatMap((letter, i) =>
-      (LETTERS[letter] ?? []).map((path) => {
-        const points = path.map(([x, y]) => new Vector3((i * 2.75 + x) * unit, y * unit, 0))
-        return new TubeGeometry(new CatmullRomCurve3(points, false, 'centripetal'), 20, 0.0085, 8)
-      }),
-    )
-    const all = mergeGeometries(tubes)
-    tubes.forEach((part) => part.dispose())
+    const words = [...wordTubes('ORDER', 0), ...wordTubes('UP', -0.235)]
+    const all = mergeGeometries(words)
+    words.forEach((part) => part.dispose())
     return all
   })
-  return <mesh geometry={shape} material={neon} position={[-5.55 - 0.54, 2.42, WALL_Z + 0.05]} />
+  return (
+    <group position={[(STATION_X.todo + STATION_X.progress) / 2, 1.56, WALL_Z + 0.05]}>
+      <mesh geometry={shape} material={neon} />
+      <mesh material={halo} position={[0, -0.03, -0.02]} renderOrder={1}>
+        <planeGeometry args={[1.5, 1.05]} />
+      </mesh>
+    </group>
+  )
+}
+
+/** The tubes of one word, with its middle at x = 0. */
+function wordTubes(word: string, y: number) {
+  const left = -(word.length * 2.75 - 0.75) / 2
+  return [...word].flatMap((letter, i) =>
+    (LETTERS[letter] ?? []).map((path) => {
+      const points = path.map(([px, py]) => new Vector3((left + i * 2.75 + px) * UNIT, y + py * UNIT, 0))
+      return new TubeGeometry(new CatmullRomCurve3(points, false, 'centripetal'), 20, 0.0095, 8)
+    }),
+  )
 }
